@@ -1,6 +1,6 @@
 # Inventory and Fulfilment Analytics
 
-End-to-end analysis of an e-commerce warehouse, covering the full flow from
+End-to-end analysis of a supply chain operations, covering the full flow from
 supplier to customer return, using SQL (PostgreSQL) and Power BI.
 
 **Period:** 01-Oct-2026 to 30-Nov-2026
@@ -19,11 +19,13 @@ Dummy warehouse dataset with 9 tables (CSV files in `data/`):
 
 ## Folder Structure
 
-├── data/ Source CSV files
-├── sql/ inventory_fulfilment_business_metrics.sql
-├── powerbi/ Power BI model and dashboard
+```
+inventory-fulfilment-analytics/
+├── data/       Source CSV files
+├── sql/        inventory_fulfilment_business_metrics.sql
+├── powerbi/    Power BI model and dashboard
 └── README.md
-
+```
 
 ## Business Metrics Covered (SQL)
 1. **Inbound & Supplier Performance:** fill rate, on-time delivery %, damage rate, dock-to-stock days, open POs
