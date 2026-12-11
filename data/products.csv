@@ -1,0 +1,11 @@
+sku,product_name,category,supplier_id,unit_cost,unit_price,reorder_point,reorder_qty,opening_stock_01oct
+SKU1001,Laptop 15 inch,Computers,S01,42000,55000,8,15,9
+SKU1002,Wireless Mouse,Input Devices,S03,400,799,30,80,30
+SKU1003,Keyboard,Input Devices,S03,900,1599,20,50,15
+SKU1004,Monitor 24 inch,Displays,S02,7500,10999,6,15,9
+SKU1005,Headset,Audio & Video,S05,1200,2199,15,40,13
+SKU1006,Webcam HD,Audio & Video,S05,1100,1999,12,30,13
+SKU1007,Charger 65W,Accessories & Power,S02,1300,2299,30,60,26
+SKU1008,USB Hub,Accessories & Power,S02,500,999,35,60,14
+SKU1009,Laptop Bag,Bags & Cases,S04,700,1399,15,30,13
+SKU1010,Docking Station,Accessories & Power,S04,5500,8499,3,10,6
