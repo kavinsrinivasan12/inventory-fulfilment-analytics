@@ -42,7 +42,7 @@ inventory-fulfilment-analytics/
 ## Automation: ROP Replenishment Trigger (SQL + n8n + LLM)
 Automatically detects SKUs whose inventory position has fallen to or below their reorder point (ROP), drafts a purchase-order email with an LLM, sends the alert, and logs it so the same SKU is not alerted twice.
 
-![Workflow](automation/Workflow.png)
+![Workflow](Automation/Workflow.png)
 
 ### Business problem
 A fixed `reorder_point` ignores real demand and supplier lead time, and it ignores stock already on order. This automation uses a **dynamic ROP** and an **inventory position** (on-hand + open PO qty), so reorders fire before a stockout without ordering SKUs that already have stock on the way.
@@ -76,7 +76,7 @@ Only **SKU1006 (Webcam HD, Prime Peripherals)** was flagged: position 12 against
 
 The static check above lists 3 SKUs at or below reorder point, but Keyboard (PO-2022) and USB Hub (PO-2023) already have open POs, so their inventory position is above the ROP and no duplicate order is raised.
 
-![PO email](automation/PO_Email.png)
+![PO email](Automation/PO_Email.png)
 
 ### Setup
 1. Run `SQL/reorder_trigger.sql` in the Supabase SQL Editor (tables must exist as `products`, `suppliers`, `inventory_snapshot`, `purchase_orders`, `goods_receipts`, `customer_orders`).
