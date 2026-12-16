@@ -1,0 +1,90 @@
+{
+  "blocks": [
+    {
+      "id": "inbound",
+      "tabLabel": "Inbound & Supplier",
+      "businessQuestion": "Which suppliers are driving late deliveries, quality defects, or open POs?",
+      "primaryQuery": {
+        "title": "Supplier Scorecard View",
+        "startLine": 28,
+        "endLine": 47
+      },
+      "extraQueries": [],
+      "takeaway": "On-time delivery is 50% for TechSource, Bright Components, and Prime Peripherals (vs 80% for Kovai Electronics), and Prime Peripherals also has a 9.88% damage rate and 89% fill rate.",
+      "action": "Chase the 3 open POs, put Prime Peripherals on a quality improvement plan, and review delivery SLAs with the 50% on-time suppliers."
+    },
+    {
+      "id": "inventory",
+      "tabLabel": "Inventory Health",
+      "businessQuestion": "Which SKUs are at or below reorder point, and where is stock value concentrated?",
+      "primaryQuery": {
+        "title": "SKU Stock Health & Valuation View",
+        "startLine": 77,
+        "endLine": 94
+      },
+      "extraQueries": [
+        {
+          "title": "Bin Capacity Utilization & Pick-Face Replenishment",
+          "startLine": 98,
+          "endLine": 108
+        }
+      ],
+      "takeaway": "Three SKUs need reordering (Keyboard 14 vs 20, USB Hub 25 vs 35, Webcam HD 12 = 12) with low bulk stock (9, 19, 9 units), while Laptop holds the highest stock value at Rs 5.46 lakh.",
+      "action": "Place or expedite POs for Keyboard (50), USB Hub (60), and Webcam HD (30), then replenish pick faces once stock arrives."
+    },
+    {
+      "id": "outbound",
+      "tabLabel": "Outbound & Fulfilment",
+      "businessQuestion": "How do carriers compare on OTIF %, and is warehouse dispatch causing delivery delays?",
+      "primaryQuery": {
+        "title": "Outbound KPIs by Carrier",
+        "startLine": 151,
+        "endLine": 163
+      },
+      "extraQueries": [
+        {
+          "title": "Picker Productivity & QC Failure Rate",
+          "startLine": 137,
+          "endLine": 147
+        }
+      ],
+      "takeaway": "DTDC drags outbound OTIF down at 39.6% (3.6 days avg delivery vs BlueDart 75% and Delhivery 72%), 12 orders are backordered, and picker P04 causes 10 of 14 QC failures (24.4% fail rate).",
+      "action": "Shift volume away from DTDC toward BlueDart/Delhivery, audit and retrain picker P04, and clear the 12 backordered orders."
+    },
+    {
+      "id": "returns",
+      "tabLabel": "Reverse Logistics",
+      "businessQuestion": "Which return reasons create the highest revenue impact and scrap loss?",
+      "primaryQuery": {
+        "title": "Returns by Reason & Scrap Cost Loss",
+        "startLine": 190,
+        "endLine": 202
+      },
+      "extraQueries": [],
+      "takeaway": "Late delivery drives 9 of 22 return records (9 of 30 returned units, ~Rs 1.31 lakh impact) and Changed mind ~Rs 1.22 lakh, while 8 scrapped units cause Rs 46,100 in cost loss (mostly Defective items at Rs 43,600).",
+      "action": "Fix carrier delivery speed first to curb late-delivery returns, file supplier defect claims for Rs 43,600, and tighten pick accuracy checks."
+    }
+  ],
+  "shortTakeaways": [
+    {
+      "area": "Inbound",
+      "takeaway": "Three of five suppliers hit only 50% on-time delivery, and Prime Peripherals has a 9.88% damage rate and 89% fill rate.",
+      "action": "Chase the 3 open POs, put Prime Peripherals on a quality plan, and review SLAs with late vendors."
+    },
+    {
+      "area": "Inventory",
+      "takeaway": "Keyboard, USB Hub, and Webcam HD are at or below reorder point with low bulk stock, while Laptop holds Rs 5.46 lakh in inventory value.",
+      "action": "Expedite POs for Keyboard (50), USB Hub (60), and Webcam HD (30), then replenish pick faces."
+    },
+    {
+      "area": "Outbound",
+      "takeaway": "DTDC delivers only 39.6% OTIF (vs 75% BlueDart), 12 orders are backordered, and picker P04 accounts for 10 of 14 QC failures.",
+      "action": "Reallocate shipments from DTDC to BlueDart/Delhivery, retrain picker P04, and resolve the 12 backorders."
+    },
+    {
+      "area": "Returns",
+      "takeaway": "Late delivery causes 9 of 22 return records (9 of 30 returned units, ~Rs 1.31 lakh impact), and scrapped defective or transit-damaged units result in Rs 46,100 cost loss.",
+      "action": "Prioritize carrier OTIF fixes, raise supplier defect claims for scrapped stock, and tighten pick verification."
+    }
+  ]
+}

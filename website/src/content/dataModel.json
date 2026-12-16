@@ -1,0 +1,81 @@
+{
+  "starSchemaIntro": "The Power BI semantic model follows a star-schema architecture separating conformed dimensions (dim_date, products, suppliers, locations, dim_customer, dim_carrier, dim_picker) from operational fact tables (purchase_orders, goods_receipts, inventory_snapshot, order_fulfilment, returns). All BI dimension tables were created in DAX.",
+  "daxDimensions": [
+    {
+      "name": "dim_date",
+      "purpose": "Master calendar table spanning Oct–Nov 2026 linked to date columns across every fact table using active primary dates and inactive role-playing relationships.",
+      "code": "dim_date = \nADDCOLUMNS (\n    CALENDAR ( DATE ( 2026, 10, 1 ), DATE ( 2026, 11, 30 ) ),\n    \"Year\", YEAR ( [Date] ),\n    \"Month\", FORMAT ( [Date], \"MMM YYYY\" ),\n    \"Day\", DAY ( [Date] ),\n    \"Weekday\", FORMAT ( [Date], \"ddd\" )\n)"
+    },
+    {
+      "name": "dim_customer",
+      "purpose": "Conformed customer dimension extracted from order_fulfilment (customer_id, customer_city) for regional demand slicing.",
+      "code": "dim_customer = \nSUMMARIZE (\n    order_fulfilment,\n    order_fulfilment[customer_id],\n    order_fulfilment[customer_city]\n)"
+    },
+    {
+      "name": "dim_carrier",
+      "purpose": "Carrier lookup dimension for outbound OTIF and delivery lead-time comparisons.",
+      "code": "dim_carrier = \nDISTINCT ( order_fulfilment[carrier] )"
+    },
+    {
+      "name": "dim_picker",
+      "purpose": "Warehouse picker dimension for productivity and QC failure rate attribution.",
+      "code": "dim_picker = \nFILTER (\n    DISTINCT ( order_fulfilment[picker_id] ),\n    NOT ISBLANK ( order_fulfilment[picker_id] )\n)"
+    }
+  ],
+  "modelViews": [
+    {
+      "id": "all-tables",
+      "label": "All Tables",
+      "image": "images/data-model-all.png",
+      "alt": "Power BI Model View showing all fact and dimension tables connected in a star schema",
+      "caption": "Complete star schema connecting 7 dimensions with 5 operational fact tables."
+    },
+    {
+      "id": "inbound",
+      "label": "Inbound",
+      "image": "images/model-inbound.png",
+      "alt": "Power BI Model View Inbound layout connecting dim_date, suppliers, and products to purchase_orders and goods_receipts",
+      "caption": "Inbound layout linking purchase_orders and enriched goods_receipts to dim_date, suppliers, and products."
+    },
+    {
+      "id": "inventory",
+      "label": "Inventory",
+      "image": "images/model-inventory.png",
+      "alt": "Power BI Model View Inventory layout connecting dim_date, locations, and products to inventory_snapshot",
+      "caption": "Inventory layout connecting inventory_snapshot to dim_date, locations, and products."
+    },
+    {
+      "id": "outbound",
+      "label": "Outbound",
+      "image": "images/model-outbound.png",
+      "alt": "Power BI Model View Outbound layout connecting dim_date, products, dim_customer, dim_carrier, and dim_picker to order_fulfilment",
+      "caption": "Outbound layout connecting merged order_fulfilment to role-playing dim_date, products, customer, carrier, and picker dimensions."
+    },
+    {
+      "id": "returns",
+      "label": "Returns",
+      "image": "images/model-returns.png",
+      "alt": "Power BI Model View Returns layout connecting dim_date and products to returns",
+      "caption": "Returns layout linking reverse logistics transactions to dim_date and products."
+    }
+  ],
+  "relationships": [
+    { "from": "dim_date[Date]", "to": "purchase_orders[po_date]", "cardinality": "1 : *", "status": "Active", "notes": "Primary inbound PO order date" },
+    { "from": "dim_date[Date]", "to": "purchase_orders[expected_date]", "cardinality": "1 : *", "status": "Inactive", "notes": "Role-playing expected date" },
+    { "from": "dim_date[Date]", "to": "goods_receipts[received_date]", "cardinality": "1 : *", "status": "Active", "notes": "Primary GRN receipt date" },
+    { "from": "dim_date[Date]", "to": "goods_receipts[putaway_date]", "cardinality": "1 : *", "status": "Inactive", "notes": "Role-playing putaway date" },
+    { "from": "dim_date[Date]", "to": "inventory_snapshot[snapshot_date]", "cardinality": "1 : *", "status": "Active", "notes": "Snapshot date (30 Nov 2026)" },
+    { "from": "dim_date[Date]", "to": "order_fulfilment[order_date]", "cardinality": "1 : *", "status": "Active", "notes": "Primary customer order date" },
+    { "from": "dim_date[Date]", "to": "order_fulfilment[promised_date]", "cardinality": "1 : *", "status": "Inactive", "notes": "Role-playing promised SLA date" },
+    { "from": "dim_date[Date]", "to": "order_fulfilment[pick_date]", "cardinality": "1 : *", "status": "Inactive", "notes": "Role-playing warehouse pick date" },
+    { "from": "dim_date[Date]", "to": "order_fulfilment[dispatch_date]", "cardinality": "1 : *", "status": "Inactive", "notes": "Role-playing carrier handoff date" },
+    { "from": "dim_date[Date]", "to": "order_fulfilment[delivery_date]", "cardinality": "1 : *", "status": "Inactive", "notes": "Role-playing actual delivery date" },
+    { "from": "dim_date[Date]", "to": "returns[return_date]", "cardinality": "1 : *", "status": "Active", "notes": "Primary reverse logistics date" },
+    { "from": "products[sku]", "to": "All 5 Fact Tables [sku]", "cardinality": "1 : *", "status": "Active", "notes": "Conformed SKU key across all facts" },
+    { "from": "suppliers[supplier_id]", "to": "purchase_orders & goods_receipts [supplier_id]", "cardinality": "1 : *", "status": "Active", "notes": "Direct supplier filtering across POs and GRNs" },
+    { "from": "locations[location_id]", "to": "inventory_snapshot[location_id]", "cardinality": "1 : *", "status": "Active", "notes": "Warehouse bin utilization & min-level checks" },
+    { "from": "dim_customer[customer_id]", "to": "order_fulfilment[customer_id]", "cardinality": "1 : *", "status": "Active", "notes": "Customer & city breakdown" },
+    { "from": "dim_carrier[carrier]", "to": "order_fulfilment[carrier]", "cardinality": "1 : *", "status": "Active", "notes": "Carrier OTIF & delivery speed" },
+    { "from": "dim_picker[picker_id]", "to": "order_fulfilment[picker_id]", "cardinality": "1 : *", "status": "Active", "notes": "Picker volume & QC fail rate" }
+  ]
+}

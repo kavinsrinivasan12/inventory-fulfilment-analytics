@@ -1,0 +1,9 @@
+{
+  "problem": "Based on warehouse operations data (01 Oct 2026 to 30 Nov 2026), an e-commerce warehouse loses visibility across handoffs when procurement, bin stock, outbound fulfilment, and returns are tracked separately. Late supplier deliveries, under-stocked pick faces, slow carriers, and quality failures drive backorders and avoidable returns.",
+  "objectives": [
+    "Unify 9 raw warehouse tables in PostgreSQL to measure supplier, bin, carrier, and return performance.",
+    "Model a Power BI star schema with DAX metrics to surface operational bottlenecks on an executive dashboard.",
+    "Automate daily Reorder Point (ROP) monitoring with n8n, Gemini, and Gmail so replenishment never relies on manual checks."
+  ],
+  "flowLine": "Supplier → PO → GRN → Putaway → Order → Pick → Dispatch → Delivery → Returns"
+}

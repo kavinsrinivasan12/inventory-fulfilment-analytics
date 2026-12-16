@@ -1,0 +1,86 @@
+{
+  "pages": [
+    {
+      "id": "executive-summary",
+      "tabLabel": "Executive Summary",
+      "title": "Executive Summary",
+      "image": "images/executive-summary.png",
+      "alt": "Power BI Executive Summary page showing 62.5% OTIF, 97.7% Supplier Fill Rate, 6.9% Return Rate, ₹46,100 Scrap Cost Loss, and 3 SKUs Below ROP",
+      "summaryLines": [
+        "One-screen health check across five KPI cards (62.5% OTIF, 97.7% Supplier Fill Rate, 6.9% Return Rate, ₹46,100 Scrap Cost Loss, 3 SKUs Below ROP).",
+        "Pairs supplier on-time rates, on-hand vs reorder points, weekly OTIF trend, and return reasons with a prioritized executive action box."
+      ]
+    },
+    {
+      "id": "supply-inventory",
+      "tabLabel": "Supply & Inventory",
+      "title": "Supply & Inventory",
+      "image": "images/supply-inventory.png",
+      "alt": "Power BI Supply & Inventory page showing 5.0% Damage Rate, 61.9% On-Time Delivery, 2 Overdue POs, 21.1% Bin Utilization, and Reorder Recommendation table",
+      "summaryLines": [
+        "Drills into inbound reliability (97.7% fill rate, 5.0% damage rate, 61.9% on-time delivery, 2 overdue POs) and bin utilization (Pick 52.9%, Bulk 15.9%).",
+        "Flags pick faces below minimum level and generates an actionable Reorder Recommendation table for Webcam HD, Keyboard, and USB Hub."
+      ]
+    }
+  ],
+  "dataModeling": {
+    "description": "Star-schema semantic model connecting 7 conformed dimensions with 5 operational fact tables using active and role-playing date relationships.",
+    "categories": [
+      {
+        "id": "data-model",
+        "tabLabel": "Data Model",
+        "title": "Data Model (All Tables)",
+        "image": "images/data-model-all.png",
+        "alt": "Power BI Data Model showing all 7 dimensions and 5 fact tables connected in a star schema",
+        "summaryLines": [
+          "Complete star schema uniting 7 dimensions (dim_date, products, suppliers, locations, dim_customer, dim_carrier, dim_picker) with 5 operational fact tables.",
+          "Solid lines mark active relationships while dotted lines represent inactive role-playing date paths across procurement, stock, fulfilment, and returns."
+        ]
+      },
+      {
+        "id": "inbound",
+        "tabLabel": "Inbound",
+        "title": "Inbound Model Layout",
+        "image": "images/model-inbound.png",
+        "alt": "Power BI Inbound data model connecting dim_date, suppliers, and products to purchase_orders and goods_receipts",
+        "summaryLines": [
+          "Connects dim_date, suppliers, and products directly to purchase_orders and goods_receipts in clean 1-to-many relationships.",
+          "Enriched goods_receipts carries sku and supplier_id for direct scorecard slicing, with po_date and received_date active."
+        ]
+      },
+      {
+        "id": "inventory",
+        "tabLabel": "Inventory",
+        "title": "Inventory Model Layout",
+        "image": "images/model-inventory.png",
+        "alt": "Power BI Inventory data model connecting dim_date, locations, and products to inventory_snapshot",
+        "summaryLines": [
+          "Links dim_date, locations, and products directly into the inventory_snapshot closing balance table.",
+          "Supports SKU reorder point checks, inventory valuation at unit cost, and bin capacity utilization across Pick and Bulk zones."
+        ]
+      },
+      {
+        "id": "outbound",
+        "tabLabel": "Outbound",
+        "title": "Outbound Model Layout",
+        "image": "images/model-outbound.png",
+        "alt": "Power BI Outbound data model connecting dim_date, products, dim_customer, dim_carrier, and dim_picker to order_fulfilment",
+        "summaryLines": [
+          "Connects dim_date, products, dim_customer, dim_carrier, and dim_picker to the merged order_fulfilment fact table.",
+          "Uses order_date as the active date link while keeping promised_date, pick_date, dispatch_date, and delivery_date as role-playing inactive relationships."
+        ]
+      },
+      {
+        "id": "returns",
+        "tabLabel": "Returns",
+        "title": "Returns Model Layout",
+        "image": "images/model-returns.png",
+        "alt": "Power BI Returns data model connecting dim_date and products to returns",
+        "summaryLines": [
+          "Joins dim_date (return_date) and products (sku) to the returns reverse logistics fact table.",
+          "Includes promised_date and delivery_date attributes to correlate late deliveries with return reasons and scrap cost loss."
+        ]
+      }
+    ]
+  }
+}

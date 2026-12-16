@@ -1,0 +1,66 @@
+{
+  "project": {
+    "title": "Inventory and Fulfilment Analytics",
+    "tagline": "End-to-end analysis of a supply chain operation",
+    "subtitle": "PostgreSQL (Supabase + pgAdmin), Power BI Star Schema & DAX, and automated daily ROP replenishment alerts via n8n, Gemini, and Gmail.",
+    "period": "01 Oct 2026 to 30 Nov 2026",
+    "dataContext": "Warehouse operations data (01 Oct 2026 to 30 Nov 2026)",
+    "heroBadges": ["PostgreSQL", "Power BI", "n8n", "Gemini"]
+  },
+  "author": {
+    "name": "Kavin S",
+    "role": "Supply Chain Analyst",
+    "city": "Bengaluru, India"
+  },
+  "links": {
+    "liveDashboardUrl": "#powerbi",
+    "githubRepoUrl": "https://github.com/kavinsrinivasan12/inventory-fulfilment-analytics",
+    "portfolioUrl": "https://kavinsrinivasan12.github.io/",
+    "linkedinUrl": "https://linkedin.com/in/kavinsrinivasan12"
+  },
+  "navItems": [
+    { "id": "problem", "label": "Problem" },
+    { "id": "sql", "label": "SQL" },
+    { "id": "powerbi", "label": "Power BI" },
+    { "id": "automation", "label": "Automation" },
+    { "id": "takeaways", "label": "Takeaways" }
+  ],
+  "keyResults": [
+    { "value": "62.5%", "label": "OTIF" },
+    { "value": "39.6%", "label": "DTDC on-time (worst carrier)" },
+    { "value": "3", "label": "SKUs below reorder point" },
+    { "value": "₹46,100", "label": "Scrap loss" }
+  ],
+  "whatIBuilt": [
+    {
+      "id": "sql",
+      "title": "SQL Analysis",
+      "description": "Diagnosed bottlenecks across suppliers, warehouse bins, outbound carriers, and returns in PostgreSQL.",
+      "metrics": ["4 operational blocks", "9 raw tables", "230 customer orders"],
+      "linkText": "See queries",
+      "href": "#sql"
+    },
+    {
+      "id": "powerbi",
+      "title": "Power BI Dashboard",
+      "description": "Built a star-schema semantic model and Power BI report tracking end-to-end supply chain KPIs.",
+      "metrics": ["62.5% OTIF", "97.7% supplier fill rate", "₹46,100 scrap loss"],
+      "linkText": "See dashboard",
+      "href": "#powerbi"
+    },
+    {
+      "id": "automation",
+      "title": "n8n Automation",
+      "description": "Automated daily reorder-point monitoring with Gemini-drafted PO emails sent via Gmail.",
+      "metrics": ["5-node pipeline", "Daily 9 AM IST check", "3 SKUs flagged"],
+      "linkText": "See workflow",
+      "href": "#automation"
+    }
+  ],
+  "toolsAndSkills": [
+    { "category": "Database & SQL", "items": ["PostgreSQL", "Supabase", "pgAdmin", "SQL Views", "ROP Statistical Modelling"] },
+    { "category": "BI & Visualization", "items": ["Power BI Desktop", "Power Query (M)", "Star Schema Modeling", "DAX Measures", "Control Tower Theme"] },
+    { "category": "Automation & AI", "items": ["n8n Workflows", "Schedule Triggers", "Google Gemini", "Gmail OAuth2", "Alert Deduplication"] },
+    { "category": "Supply Chain Domain", "items": ["Supplier Scorecards", "Bin Utilization", "Pick-Face Replenishment", "Outbound OTIF & QC", "Reverse Logistics"] }
+  ]
+}

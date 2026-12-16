@@ -1,0 +1,36 @@
+{
+  "intro": "All 9 raw tables are imported directly from Supabase PostgreSQL into Power BI Desktop. Unlike SQL—where raw tables stay untouched—Power Query shapes the semantic layer so every fact table supports clean star-schema relationships and accurate time intelligence.",
+  "importNotes": "Connected via PostgreSQL connector to Supabase using Import mode across all 9 raw tables (products, suppliers, locations, purchase_orders, goods_receipts, inventory_snapshot, customer_orders, fulfilment, returns).",
+  "powerQuerySteps": [
+    {
+      "title": "Merge customer_orders + fulfilment → order_fulfilment",
+      "detail": "Performed a Left Outer merge on order_id to combine order-level attributes (order_date, customer_id, customer_city, sku, qty_ordered, promised_date) with fulfilment execution columns (picker_id, pick_date, picked_qty, qc_status, qc_remark, dispatch_date, carrier, delivery_date, order_status) into a unified fact table, eliminating the 1:1 split in the data model."
+    },
+    {
+      "title": "Enrich goods_receipts with sku and supplier_id",
+      "detail": "Merged purchase_orders into goods_receipts on po_id to bring sku and supplier_id directly onto each GRN record, allowing direct filtering from products and suppliers without traversing purchase_orders."
+    },
+    {
+      "title": "Enrich returns with promised_date and delivery_date",
+      "detail": "Merged order_fulfilment into returns on order_id to bring promised_date and delivery_date onto each return row for late-delivery correlation and return lag analysis."
+    },
+    {
+      "title": "Remove Column Prefixes",
+      "detail": "Cleaned expanded Power Query merge column prefixes (e.g., fulfilment., purchase_orders., order_fulfilment.) so column names remain concise and consistent across visuals and DAX."
+    },
+    {
+      "title": "Fix Null Delivery Dates",
+      "detail": "Handled blank/null delivery_date values on backordered or in-transit orders cleanly (typed as nullable Date rather than error strings) so date relationships and lead-time DAX calculations evaluate without errors."
+    }
+  ],
+  "theme": {
+    "name": "Soft Indigo Theme (soft-indigo-theme.json)",
+    "description": "Custom Power BI JSON theme matching this portfolio's Soft Indigo palette (#4F46E5 primary, #6366F1 secondary, #F6F5FE canvas background, white cards with 16px rounded borders and subtle drop shadows, Inter typography).",
+    "downloadPath": "downloads/soft-indigo-theme.json"
+  },
+  "pageLayoutApproach": [
+    "Consistent 16:9 canvas with a left-hand Indigo navigation rail and 3 synced slicers across report pages.",
+    "Top KPI card row (5 cards on Executive Summary) using uniform Soft Indigo cards and clear status color coding (emerald good, amber warning, rose alert).",
+    "Dedicated Executive Takeaway callout box on Page 1 paired with drill-down operational matrices on Pages 2 and 3."
+  ]
+}

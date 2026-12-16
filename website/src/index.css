@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'IBM Plex Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* ==========================================================================
+   CONTROL TOWER THEME TOKENS (swap this block for alternate themes)
+   ========================================================================== */
+:root {
+  --bg: #F5F7FA;            /* page background */
+  --surface: #FFFFFF;       /* cards */
+  --border: #E3E8EF;
+  --ink: #0B1F3A;           /* headings */
+  --text: #3B4A5E;          /* body */
+  --primary: #0B3C6F;       /* navy: buttons, active tab, links */
+  --primary-hover: #13508F;
+  --primary-fg: #FFFFFF;
+  --accent: #0E9AA7;        /* teal: highlights, icons, badges */
+  --accent-text: #0A747E;   /* high-contrast teal for small text on pale teal */
+  --accent-bg: #E6F7F8;
+  --good: #15803D;
+  --warn: #B45309;          /* amber text on #FEF3C7 bg */
+  --warn-bg: #FEF3C7;
+  --bad: #B91C1C;
+  --takeaway-bg: #F0F6FC;   /* key takeaway card */
+  --action-bg: #ECFDF5;     /* recommended action card */
+  --code-bg: #0B1220;
+  --hero-bg: linear-gradient(135deg, #0B1F3A 0%, #0B3C6F 58%, #1E293B 100%);
+  --hero-tagline: #2DD4BF;
+}
+
+.dark {
+  --bg: #0B1220;
+  --surface: #111A2B;
+  --border: #1F2B40;
+  --ink: #F1F5F9;
+  --text: #AAB6C8;
+  --primary: #4C9AFF;
+  --primary-hover: #70B0FF;
+  --primary-fg: #071324;
+  --accent: #2DD4BF;
+  --accent-text: #2DD4BF;
+  --accent-bg: #0D2930;
+  --good: #4ADE80;
+  --warn: #FBBF24;
+  --warn-bg: #2B210B;
+  --bad: #F87171;
+  --takeaway-bg: #0F2238;
+  --action-bg: #0C2A24;
+  --code-bg: #070C16;
+  --hero-bg: linear-gradient(135deg, #070C16 0%, #0B1F3A 60%, #111A2B 100%);
+  --hero-tagline: #2DD4BF;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-heading);
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  section[id] {
+    scroll-margin-top: 5rem;
+  }
+}
+
+/* Control Tower Utility Primitives */
+.ct-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(11, 31, 58, 0.04);
+}
+
+.ct-btn-primary {
+  background-color: var(--primary);
+  color: var(--primary-fg);
+  border-radius: 10px;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.ct-btn-primary:hover {
+  background-color: var(--primary-hover);
+}
+
+.ct-btn-secondary {
+  background-color: var(--surface);
+  color: var(--primary);
+  border: 1px solid var(--primary);
+  border-radius: 10px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ct-btn-secondary:hover {
+  background-color: var(--takeaway-bg);
+}
+
+/* Custom subtle scrollbars for code blocks and horizontal flows */
+.custom-scrollbar::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(14, 154, 167, 0.35);
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(14, 154, 167, 0.55);
+}

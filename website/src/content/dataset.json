@@ -1,0 +1,98 @@
+{
+  "statStrip": [
+    { "label": "Source Tables", "value": "9", "note": "Raw PostgreSQL tables" },
+    { "label": "Analysis Window", "value": "Oct–Nov 2026", "note": "As of 30 Nov 2026" },
+    { "label": "SKUs & Suppliers", "value": "10 / 5", "note": "20 warehouse bin locations" },
+    { "label": "Customer Orders", "value": "230", "note": "1:1 tracked in fulfilment" },
+    { "label": "Purchase Orders", "value": "24", "note": "21 GRNs received, 3 open" },
+    { "label": "Returns Logged", "value": "22", "note": "Scrap loss Rs 46,100" }
+  ],
+  "summary": "The PostgreSQL schema separates 4 master/reference tables from 5 transactional fact tables across inbound procurement, bin inventory, outbound fulfilment, and returns.",
+  "tables": [
+    {
+      "name": "products",
+      "type": "Master",
+      "rows": 10,
+      "pk": "sku",
+      "purpose": "SKU catalog with unit cost, selling price, static reorder point, reorder qty, and 01-Oct opening stock.",
+      "columns": ["sku", "product_name", "category", "supplier_id", "unit_cost", "unit_price", "reorder_point", "reorder_qty", "opening_stock_01oct"]
+    },
+    {
+      "name": "suppliers",
+      "type": "Master",
+      "rows": 5,
+      "pk": "supplier_id",
+      "purpose": "Vendor directory containing supplier names, origin cities, and contracted lead times in days.",
+      "columns": ["supplier_id", "supplier_name", "city", "lead_time_days"]
+    },
+    {
+      "name": "locations",
+      "type": "Master",
+      "rows": 20,
+      "pk": "location_id",
+      "purpose": "Warehouse storage bins split across Pick and Bulk zones with max capacities and minimum replenishment levels.",
+      "columns": ["location_id", "zone", "location_type", "aisle", "max_capacity_units", "min_level_units"]
+    },
+    {
+      "name": "purchase_orders",
+      "type": "Inbound Fact",
+      "rows": 24,
+      "pk": "po_id",
+      "purpose": "Inbound procurement orders sent to suppliers with expected delivery dates, ordered quantities, and ASN quantities.",
+      "columns": ["po_id", "supplier_id", "sku", "po_date", "expected_date", "qty_ordered", "asn_qty"]
+    },
+    {
+      "name": "goods_receipts",
+      "type": "Inbound Fact",
+      "rows": 21,
+      "pk": "grn_id",
+      "purpose": "Warehouse receiving logs recording received, damaged, and accepted quantities plus putaway bin and date.",
+      "columns": ["grn_id", "po_id", "received_date", "qty_received", "qty_damaged", "qty_accepted", "putaway_location", "putaway_date"]
+    },
+    {
+      "name": "inventory_snapshot",
+      "type": "Inventory Fact",
+      "rows": 20,
+      "pk": "(snapshot_date, sku, location_id)",
+      "purpose": "Closing on-hand inventory balances per SKU and bin location as of 30 Nov 2026.",
+      "columns": ["snapshot_date", "sku", "location_id", "qty_on_hand"]
+    },
+    {
+      "name": "customer_orders",
+      "type": "Outbound Fact",
+      "rows": 230,
+      "pk": "order_id",
+      "purpose": "E-commerce customer orders capturing order date, customer ID, city, SKU, ordered quantity, and promised delivery date.",
+      "columns": ["order_id", "order_date", "customer_id", "customer_city", "sku", "qty_ordered", "promised_date"]
+    },
+    {
+      "name": "fulfilment",
+      "type": "Outbound Fact",
+      "rows": 230,
+      "pk": "order_id",
+      "purpose": "Warehouse pick, QC pass/fail status, dispatch date, carrier, actual delivery date, and order status per order.",
+      "columns": ["order_id", "picker_id", "pick_date", "picked_qty", "qc_status", "qc_remark", "dispatch_date", "carrier", "delivery_date", "order_status"]
+    },
+    {
+      "name": "returns",
+      "type": "Reverse Fact",
+      "rows": 22,
+      "pk": "return_id",
+      "purpose": "Reverse logistics records detailing returned SKUs, quantities, customer return reasons, and Restocked vs Scrapped disposition.",
+      "columns": ["return_id", "order_id", "return_date", "sku", "qty_returned", "return_reason", "disposition"]
+    }
+  ],
+  "erRelations": [
+    { "from": "suppliers.supplier_id", "to": "products.supplier_id", "cardinality": "1 : N" },
+    { "from": "suppliers.supplier_id", "to": "purchase_orders.supplier_id", "cardinality": "1 : N" },
+    { "from": "products.sku", "to": "purchase_orders.sku", "cardinality": "1 : N" },
+    { "from": "purchase_orders.po_id", "to": "goods_receipts.po_id", "cardinality": "1 : 0..1" },
+    { "from": "locations.location_id", "to": "goods_receipts.putaway_location", "cardinality": "1 : N" },
+    { "from": "products.sku", "to": "inventory_snapshot.sku", "cardinality": "1 : N" },
+    { "from": "locations.location_id", "to": "inventory_snapshot.location_id", "cardinality": "1 : N" },
+    { "from": "products.sku", "to": "customer_orders.sku", "cardinality": "1 : N" },
+    { "from": "customer_orders.order_id", "to": "fulfilment.order_id", "cardinality": "1 : 1" },
+    { "from": "customer_orders.order_id", "to": "returns.order_id", "cardinality": "1 : N" },
+    { "from": "products.sku", "to": "returns.sku", "cardinality": "1 : N" }
+  ]
+}
