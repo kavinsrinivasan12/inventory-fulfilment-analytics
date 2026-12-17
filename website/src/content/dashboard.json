@@ -21,6 +21,17 @@
         "Drills into inbound reliability (97.7% fill rate, 5.0% damage rate, 61.9% on-time delivery, 2 overdue POs) and bin utilization (Pick 52.9%, Bulk 15.9%).",
         "Flags pick faces below minimum level and generates an actionable Reorder Recommendation table for Webcam HD, Keyboard, and USB Hub."
       ]
+    },
+    {
+      "id": "fulfilment-returns",
+      "tabLabel": "Fulfilment & Returns",
+      "title": "Page 3: Fulfilment & Returns",
+      "image": "images/page3-fulfilment-returns.png",
+      "alt": "Power BI Page 3 Fulfilment and Returns dashboard showing 94.7% Order Fill Rate, 63.5% On-Time Delivery, 93.6% QC Pass Rate, 10.6% Return Rate, 12 Backorders, On-Time Delivery by Carrier, Returns by Reason, QC Fails by Picker, and Fulfilment Action Plan",
+      "summaryLines": [
+        "Tracks outbound execution across five KPI cards (94.7% Order Fill Rate, 63.5% On-Time Delivery, 93.6% QC Pass Rate, 10.6% Return Rate, 12 Backorders) and weekly on-time trends.",
+        "Highlights DTDC's 39.6% on-time delivery, Picker P04 accounting for 10 of 14 QC failures, 30 returned units by reason, and a prioritized Fulfilment Action Plan."
+      ]
     }
   ],
   "dataModeling": {
