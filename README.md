@@ -26,7 +26,7 @@ inventory-fulfilment-analytics/
 ├── data/         Source CSV files
 ├── SQL/          inventory_fulfilment_business_metrics.sql, reorder_trigger.sql
 ├── automation/   n8n workflow (JSON) and screenshots
-├── powerbi/      Power BI file (.pbix) and dashboard screenshots
+├── Power BI/     Power BI file (.pbix) and dashboard screenshots
 └── README.md
 ```
 
@@ -52,7 +52,7 @@ Headline view of the whole operation.
 - 4 headline visuals across inbound, inventory, outbound and returns
 - Key takeaway box
 
-![Executive Summary](Power BI/Executive Summary.png)
+![Executive Summary](Power%20BI/Executive%20Summary.png)
 
 ### Page 2: Supply & Inventory
 Combines inbound and supplier performance with inventory health.
@@ -64,7 +64,7 @@ Combines inbound and supplier performance with inventory health.
 - Reorder recommendation table (SKU, supplier, suggested order qty)
 - Key takeaway box
 
-![Supply and Inventory](powerbi/page2_supply_inventory.png)
+![Supply and Inventory](Power%20BI/Supply%20%26%20Inventory.png)
 
 ### Page 3: Fulfilment & Returns
 Combines outbound efficiency with reverse logistics.
@@ -76,7 +76,7 @@ Combines outbound efficiency with reverse logistics.
 - Action plan table
 - Key takeaway box
 
-![Fulfilment and Returns](powerbi/page3_fulfilment_returns.png)
+![Fulfilment and Returns](Power%20BI/Fulfilment%20%26%20Returns.png)
 
 ### Data preparation (Power Query)
 - Merged `customer_orders` and `fulfilment` into one table, `order_fulfilment`
@@ -90,6 +90,8 @@ Combines outbound efficiency with reverse logistics.
 - Date relationships from `dim_date` to the date columns of the fact tables
 - Separate model layouts for All tables, Inbound, Inventory, Outbound and Returns
 
+![Data Model](Power%20BI/Data%20Model.png)
+
 ### Measures (DAX)
 Reusable measures for OTIF %, Supplier Fill Rate, Return Rate, Scrap Cost Loss, SKUs Below Reorder Point, damage rate, bin utilization and QC fail rate, validated against the SQL results (for example OTIF cards checked against the SQL OTIF output).
 
@@ -101,6 +103,7 @@ It covers:
 - Project overview and summary
 - SQL business-metric questions, queries, key takeaways and actions
 - Data modeling
+- DAX measures
 - Dashboard images (all 3 pages)
 - n8n automation setup and workflow
 
@@ -161,5 +164,5 @@ The static check above lists 3 SKUs at or below reorder point, but Keyboard (PO-
 ## How to Run
 1. Import the CSV files from `data/` into PostgreSQL.
 2. Run `SQL/inventory_fulfilment_business_metrics.sql` in pgAdmin or Supabase.
-3. Open the `.pbix` file in `powerbi/` with Power BI Desktop (or view the dashboard images and the live website).
+3. Open the `.pbix` file in `Power BI/` with Power BI Desktop (or view the dashboard images and the live website).
 4. For the automation, follow the Setup steps in the automation section above.
