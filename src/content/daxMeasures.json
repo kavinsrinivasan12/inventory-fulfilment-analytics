@@ -1,0 +1,93 @@
+{
+  "categories": ["All", "Executive KPIs", "Inbound", "Inventory", "Outbound", "Returns"],
+  "measures": [
+    {
+      "id": "exec-otif-pct",
+      "name": "OTIF %",
+      "category": "Executive KPIs",
+      "purpose": "Share of delivered orders arriving on or before promised_date with full picked_qty.",
+      "dax": "OTIF % =\nDIVIDE (\n    CALCULATE (\n        COUNTROWS ( order_fulfilment ),\n        order_fulfilment[order_status] = \"Delivered\",\n        order_fulfilment[delivery_date] <= order_fulfilment[promised_date],\n        order_fulfilment[picked_qty] = order_fulfilment[qty_ordered]\n    ),\n    CALCULATE (\n        COUNTROWS ( order_fulfilment ),\n        order_fulfilment[order_status] = \"Delivered\"\n    )\n)",
+      "notes": "Overall OTIF is 62.5%; BlueDart leads at 75% while DTDC trails at 39.6%."
+    },
+    {
+      "id": "exec-return-rate",
+      "name": "Return Rate %",
+      "category": "Executive KPIs",
+      "purpose": "Share of delivered units returned by customers.",
+      "dax": "Return Rate % =\nDIVIDE (\n    SUM ( returns[qty_returned] ),\n    CALCULATE (\n        SUM ( order_fulfilment[picked_qty] ),\n        order_fulfilment[order_status] = \"Delivered\"\n    )\n)",
+      "notes": "6.9% overall return rate across the Oct–Nov 2026 period."
+    },
+    {
+      "id": "inbound-fill-rate",
+      "name": "Supplier Fill Rate %",
+      "category": "Inbound",
+      "purpose": "Ratio of total qty_received against qty_ordered for received purchase orders.",
+      "dax": "Supplier Fill Rate % =\nDIVIDE (\n    SUM ( goods_receipts[qty_received] ),\n    CALCULATE (\n        SUM ( purchase_orders[qty_ordered] ),\n        FILTER ( purchase_orders, NOT ISBLANK ( RELATED ( goods_receipts[grn_id] ) ) )\n    )\n)",
+      "notes": "97.7% overall; Prime Peripherals lags at 89.0%."
+    },
+    {
+      "id": "inbound-otd-pct",
+      "name": "Supplier On-Time Delivery %",
+      "category": "Inbound",
+      "purpose": "Share of GRNs received on or before the purchase order expected_date.",
+      "dax": "Supplier On-Time Delivery % =\nDIVIDE (\n    CALCULATE (\n        COUNTROWS ( goods_receipts ),\n        goods_receipts[received_date] <= RELATED ( purchase_orders[expected_date] )\n    ),\n    COUNTROWS ( goods_receipts )\n)",
+      "notes": "61.9% overall; 3 of 5 suppliers sit at 50.0%."
+    },
+    {
+      "id": "inbound-damage-rate",
+      "name": "Damage Rate %",
+      "category": "Inbound",
+      "purpose": "Percentage of received units logged as damaged during dock inspection.",
+      "dax": "Damage Rate % =\nDIVIDE (\n    SUM ( goods_receipts[qty_damaged] ),\n    SUM ( goods_receipts[qty_received] )\n)",
+      "notes": "5.0% overall; Prime Peripherals reaches 9.88%."
+    },
+    {
+      "id": "inv-bin-util",
+      "name": "Bin Utilization %",
+      "category": "Inventory",
+      "purpose": "Ratio of closing qty_on_hand to location max_capacity_units.",
+      "dax": "Bin Utilization % =\nDIVIDE (\n    SUM ( inventory_snapshot[qty_on_hand] ),\n    SUM ( locations[max_capacity_units] )\n)",
+      "notes": "21.1% overall (Pick Zone 52.9%, Bulk Zone 15.9%)."
+    },
+    {
+      "id": "inv-skus-below-rop",
+      "name": "SKUs Below ROP",
+      "category": "Inventory",
+      "purpose": "Counts distinct SKUs whose total on-hand stock is at or below reorder_point.",
+      "dax": "SKUs Below ROP =\nCOUNTROWS (\n    FILTER (\n        products,\n        CALCULATE ( SUM ( inventory_snapshot[qty_on_hand] ) ) <= products[reorder_point]\n    )\n)",
+      "notes": "3 SKUs flagged: Webcam HD (12 = 12), Keyboard (14 vs 20), USB Hub (25 vs 35)."
+    },
+    {
+      "id": "outbound-qc-fail",
+      "name": "QC Fail Rate %",
+      "category": "Outbound",
+      "purpose": "Share of picked orders failing outbound quality control.",
+      "dax": "QC Fail Rate % =\nDIVIDE (\n    CALCULATE ( COUNTROWS ( order_fulfilment ), order_fulfilment[qc_status] = \"Fail\" ),\n    CALCULATE ( COUNTROWS ( order_fulfilment ), NOT ISBLANK ( order_fulfilment[picker_id] ) )\n)",
+      "notes": "Picker P04 accounts for 10 of 14 failures (24.4% fail rate)."
+    },
+    {
+      "id": "outbound-backorders",
+      "name": "Backordered Orders",
+      "category": "Outbound",
+      "purpose": "Count of orders currently in Backordered status.",
+      "dax": "Backordered Orders =\nCALCULATE (\n    DISTINCTCOUNT ( order_fulfilment[order_id] ),\n    order_fulfilment[order_status] = \"Backordered\"\n)",
+      "notes": "12 backordered orders with no carrier assigned."
+    },
+    {
+      "id": "returns-revenue-impact",
+      "name": "Return Revenue Impact",
+      "category": "Returns",
+      "purpose": "Gross selling value of returned units (qty_returned * unit_price).",
+      "dax": "Return Revenue Impact =\nSUMX ( returns, returns[qty_returned] * RELATED ( products[unit_price] ) )",
+      "notes": "Late delivery (~Rs 1.31 lakh) and Changed mind (~Rs 1.22 lakh) account for the largest revenue exposure."
+    },
+    {
+      "id": "returns-scrap-loss",
+      "name": "Scrap Cost Loss",
+      "category": "Returns",
+      "purpose": "Cost write-off for returned units marked Scrapped.",
+      "dax": "Scrap Cost Loss =\nCALCULATE (\n    SUMX ( returns, returns[qty_returned] * RELATED ( products[unit_cost] ) ),\n    returns[disposition] = \"Scrapped\"\n)",
+      "notes": "Totals ₹46,100 across 8 scrapped units (Defective ₹43,600; Damaged in transit ₹2,500)."
+    }
+  ]
+}

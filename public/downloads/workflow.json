@@ -1,0 +1,112 @@
+{
+  "name": "ROP Replenishment Trigger",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM v_reorder_to_alert;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [224, 0],
+      "id": "1aadbefd-6217-4210-a02f-41244cea97aa",
+      "name": "Get Reorder SKUs"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO reorder_alert_log (sku, urgency, qty_suggested)\nVALUES (\n  '{{ $('Get Reorder SKUs').item.json.sku }}',\n  '{{ $('Get Reorder SKUs').item.json.urgency }}',\n  {{ $('Get Reorder SKUs').item.json.suggested_order_qty }}\n)\nON CONFLICT (sku, alert_date) DO NOTHING;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [1024, 0],
+      "id": "03580c76-64e4-4423-9c2b-07b4e4f41023",
+      "name": "Log Alert"
+    },
+    {
+      "parameters": {
+        "sendTo": "your-email@example.com",
+        "subject": "=PO Request: {{ $('Get Reorder SKUs').item.json.sku }} ({{ $('Get Reorder SKUs').item.json.urgency }})",
+        "emailType": "text",
+        "message": "={{ $('Draft PO Email').item.json.content.parts[0].text }}\n\nRegards,\nKavin S\nProcurement Executive\nChennai Fulfilment Warehouse",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [800, 0],
+      "id": "c8b128b3-73d1-40b5-9dc1-75cf00c1ef39",
+      "name": "Send Alert Email"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3-flash-preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a procurement assistant. Write a short, polite purchase order email body to the supplier.\n\nInclude:\n- Greeting \"Dear <supplier_name>,\"\n- Product name, SKU and quantity to order (use suggested_order_qty)\n- Required-by date: today plus lead_time_days\n- One line on urgency using days_of_cover and urgency: REORDER means standard priority, CRITICAL means please prioritise, STOCKOUT means urgent. Do not use internal terms like \"reorder stage\" or \"ROP\".\n- A request to confirm the order and expected dispatch date\n\nUse ONLY the data provided. Do not invent prices, terms or names. Output the email body only, with no subject line. End with \"Thank you.\" and nothing after it: no name, role, company or signature, because a signature is added separately.\n\nToday: {{ $today.toFormat('yyyy-MM-dd') }}\nData: {{ JSON.stringify($json) }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [448, -128],
+      "id": "d4f1c6f3-6836-477c-be8d-aa0341014b78",
+      "name": "Draft PO Email",
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [0, 0],
+      "id": "19464145-31e3-4cc4-8ce2-fe45f2436206",
+      "name": "Daily 9AM Stock Check"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get Reorder SKUs": {
+      "main": [[{ "node": "Draft PO Email", "type": "main", "index": 0 }]]
+    },
+    "Send Alert Email": {
+      "main": [[{ "node": "Log Alert", "type": "main", "index": 0 }]]
+    },
+    "Draft PO Email": {
+      "main": [[{ "node": "Send Alert Email", "type": "main", "index": 0 }]]
+    },
+    "Daily 9AM Stock Check": {
+      "main": [[{ "node": "Get Reorder SKUs", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "tags": []
+}

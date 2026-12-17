@@ -1,0 +1,22 @@
+{
+  "intro": "Supabase PostgreSQL serves strictly as the raw source layer—storing the 9 original tables without pre-merging facts or creating BI dimension tables in SQL. Analytical logic is exposed via reusable views while Power BI handles star-schema modeling downstream.",
+  "principles": [
+    "Keep Supabase tables normalized and identical to raw extracts.",
+    "Use pgAdmin 4 connected to Supabase for schema creation, CSV imports, and exploratory validation.",
+    "Expose reusable operational scorecards and ROP triggers via PostgreSQL views."
+  ],
+  "steps": [
+    {
+      "title": "1. Create the 9 Raw Tables in PostgreSQL",
+      "description": "Define primary keys, foreign keys, and column types across master and transactional tables.",
+      "language": "sql",
+      "code": "-- Master tables\nCREATE TABLE IF NOT EXISTS suppliers (\n  supplier_id   TEXT PRIMARY KEY,\n  supplier_name TEXT NOT NULL,\n  city          TEXT,\n  lead_time_days INT\n);\n\nCREATE TABLE IF NOT EXISTS products (\n  sku                 TEXT PRIMARY KEY,\n  product_name        TEXT NOT NULL,\n  category            TEXT,\n  supplier_id         TEXT REFERENCES suppliers(supplier_id),\n  unit_cost           NUMERIC,\n  unit_price          NUMERIC,\n  reorder_point       INT,\n  reorder_qty         INT,\n  opening_stock_01oct INT\n);\n\nCREATE TABLE IF NOT EXISTS locations (\n  location_id        TEXT PRIMARY KEY,\n  zone               TEXT,\n  location_type      TEXT,\n  aisle              TEXT,\n  max_capacity_units INT,\n  min_level_units    INT\n);\n\n-- Fact tables\nCREATE TABLE IF NOT EXISTS purchase_orders (\n  po_id         TEXT PRIMARY KEY,\n  supplier_id   TEXT REFERENCES suppliers(supplier_id),\n  sku           TEXT REFERENCES products(sku),\n  po_date       DATE,\n  expected_date DATE,\n  qty_ordered   INT,\n  asn_qty       INT\n);\n\nCREATE TABLE IF NOT EXISTS goods_receipts (\n  grn_id           TEXT PRIMARY KEY,\n  po_id            TEXT REFERENCES purchase_orders(po_id),\n  received_date    DATE,\n  qty_received     INT,\n  qty_damaged      INT,\n  qty_accepted     INT,\n  putaway_location TEXT REFERENCES locations(location_id),\n  putaway_date     DATE\n);\n\nCREATE TABLE IF NOT EXISTS inventory_snapshot (\n  snapshot_date DATE,\n  sku           TEXT REFERENCES products(sku),\n  location_id   TEXT REFERENCES locations(location_id),\n  qty_on_hand   INT,\n  PRIMARY KEY (snapshot_date, sku, location_id)\n);\n\nCREATE TABLE IF NOT EXISTS customer_orders (\n  order_id      TEXT PRIMARY KEY,\n  order_date    DATE,\n  customer_id   TEXT,\n  customer_city TEXT,\n  sku           TEXT REFERENCES products(sku),\n  qty_ordered   INT,\n  promised_date DATE\n);\n\nCREATE TABLE IF NOT EXISTS fulfilment (\n  order_id      TEXT PRIMARY KEY REFERENCES customer_orders(order_id),\n  picker_id     TEXT,\n  pick_date     DATE,\n  picked_qty    INT,\n  qc_status     TEXT,\n  qc_remark     TEXT,\n  dispatch_date DATE,\n  carrier       TEXT,\n  delivery_date DATE,\n  order_status  TEXT\n);\n\nCREATE TABLE IF NOT EXISTS returns (\n  return_id     TEXT PRIMARY KEY,\n  order_id      TEXT REFERENCES customer_orders(order_id),\n  return_date   DATE,\n  sku           TEXT REFERENCES products(sku),\n  qty_returned  INT,\n  return_reason TEXT,\n  disposition   TEXT\n);"
+    },
+    {
+      "title": "2. Import CSVs in Referential Order",
+      "description": "Load master tables first (suppliers, products, locations) followed by transactional tables, treating blank values as NULL.",
+      "language": "sql",
+      "code": "-- Load order:\n-- 1. suppliers (5) -> 2. products (10) -> 3. locations (20)\n-- 4. purchase_orders (24) -> 5. goods_receipts (21) -> 6. inventory_snapshot (20)\n-- 7. customer_orders (230) -> 8. fulfilment (230) -> 9. returns (22)\n\nSELECT 'suppliers' AS tbl, COUNT(*) FROM suppliers\nUNION ALL SELECT 'products', COUNT(*) FROM products\nUNION ALL SELECT 'locations', COUNT(*) FROM locations\nUNION ALL SELECT 'purchase_orders', COUNT(*) FROM purchase_orders\nUNION ALL SELECT 'goods_receipts', COUNT(*) FROM goods_receipts\nUNION ALL SELECT 'inventory_snapshot', COUNT(*) FROM inventory_snapshot\nUNION ALL SELECT 'customer_orders', COUNT(*) FROM customer_orders\nUNION ALL SELECT 'fulfilment', COUNT(*) FROM fulfilment\nUNION ALL SELECT 'returns', COUNT(*) FROM returns;"
+    }
+  ]
+}

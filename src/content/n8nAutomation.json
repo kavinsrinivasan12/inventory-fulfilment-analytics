@@ -1,0 +1,45 @@
+{
+  "summarySentences": [
+    "A Schedule Trigger runs every morning at 9:00 AM IST (Asia/Kolkata) to check warehouse inventory against dynamic reorder points.",
+    "It queries Supabase PostgreSQL for SKUs needing replenishment, passes each SKU row to Google Gemini to draft a grounded PO email body, and sends it via Gmail.",
+    "Each sent alert is logged to PostgreSQL with conflict protection so the same SKU is never re-alerted within the 3-day cooldown window."
+  ],
+  "useCase": {
+    "problem": "Stockouts happen when teams rely on manual checks to notice that a SKU has fallen to its reorder point.",
+    "solution": "A daily scheduled n8n workflow checks stock against dynamic ROP at 9 AM IST, drafts a supplier-ready PO email with Gemini, sends it via Gmail, and logs the alert."
+  },
+  "prerequisites": [
+    "9 project tables loaded into Supabase PostgreSQL.",
+    "ROP views (demand_stats, open_po, reorder_status, reorder_trigger, reorder_to_alert) and reorder_alert_log table created.",
+    "n8n workspace with Supabase Postgres credential (SSL enabled).",
+    "Google Gemini access via n8n managed AI gateway credits.",
+    "Gmail OAuth2 credential connected for sending alerts."
+  ],
+  "timezoneNote": "Workflow Settings → Timezone set to Asia/Kolkata so 9 AM runs at 9:00 AM IST.",
+  "setupSteps": [
+    "Import workflow.json via Workflows → Menu → Import from file.",
+    "Create and attach the Supabase Postgres credential to both Get Reorder SKUs and Log Alert.",
+    "Connect your Gmail OAuth2 credential in Send Alert Email and set the recipient address.",
+    "Confirm Draft PO Email uses models/gemini-3-flash-preview via n8n's AI gateway.",
+    "Set Workflow Timezone to Asia/Kolkata, run Execute workflow to verify the email and log row, then switch to Active."
+  ],
+  "nodes": [
+    { "index": 1, "name": "Daily 9AM Stock Check", "type": "Schedule Trigger" },
+    { "index": 2, "name": "Get Reorder SKUs", "type": "Postgres" },
+    { "index": 3, "name": "Draft PO Email", "type": "Google Gemini" },
+    { "index": 4, "name": "Send Alert Email", "type": "Gmail" },
+    { "index": 5, "name": "Log Alert", "type": "Postgres" }
+  ],
+  "screenshots": {
+    "canvas": {
+      "image": "images/n8n-workflow-canvas.png",
+      "alt": "n8n workflow canvas showing all 5 nodes executed successfully: Daily 9AM Stock Check, Get Reorder SKUs, Draft PO Email, Send Alert Email, and Log Alert",
+      "caption": "5-node n8n workflow canvas after a successful run."
+    },
+    "email": {
+      "image": "images/n8n-gmail-alert.png",
+      "alt": "Gmail PO Request email for SKU1006 Webcam HD addressed to Prime Peripherals for 30 units with 11.2 days of cover remaining",
+      "caption": "Sample Gmail alert generated for SKU1006 (Webcam HD, 30 units)."
+    }
+  }
+}

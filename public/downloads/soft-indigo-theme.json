@@ -1,0 +1,65 @@
+{
+  "name": "Soft Indigo — Supply Chain Analytics",
+  "dataColors": [
+    "#4F46E5",
+    "#6366F1",
+    "#818CF8",
+    "#0EA5E9",
+    "#10B981",
+    "#F59E0B",
+    "#EF4444",
+    "#A855F7"
+  ],
+  "background": "#F6F5FE",
+  "foreground": "#1E1B4B",
+  "tableAccent": "#4F46E5",
+  "good": "#10B981",
+  "neutral": "#F59E0B",
+  "bad": "#EF4444",
+  "maximum": "#4F46E5",
+  "center": "#A5B4FC",
+  "minimum": "#EEF2FF",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "#FFFFFF" } },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#E0E7FF" } },
+            "radius": 16
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#312E81" } },
+            "transparency": 92
+          }
+        ],
+        "title": [
+          {
+            "fontFamily": "Inter",
+            "fontSize": 12,
+            "fontColor": { "solid": { "color": "#1E1B4B" } }
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "#F6F5FE" } },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}
