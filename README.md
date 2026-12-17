@@ -1,6 +1,8 @@
 # Inventory and Fulfilment Analytics
 
-End-to-end analysis of a supply chain operation, covering the full flow from supplier to customer return, using SQL (PostgreSQL), Power BI and an n8n automation.
+End-to-end analysis of a supply chain operation, covering the full flow from supplier to customer return, using SQL (PostgreSQL), Power BI and an n8n automation, with a live project website.
+
+**Live website:** https://inventory-fulfilment-analytics-webs-flame.vercel.app/
 
 **Period:** 01-Oct-2026 to 30-Nov-2026
 
@@ -8,8 +10,9 @@ End-to-end analysis of a supply chain operation, covering the full flow from sup
 
 ## Tools
 - PostgreSQL (Supabase and pgAdmin) for data import and business-metric queries
-- Power BI (Power Query, DAX, data modeling) for the model and dashboard
+- Power BI (Power Query, DAX, data modeling) for the model and 3-page dashboard
 - n8n, Google Gemini API and Gmail for the reorder automation
+- Google Antigravity and Vercel for the project website
 
 ## Dataset
 Warehouse dataset with 9 tables (CSV files in `data/`):
@@ -23,7 +26,7 @@ inventory-fulfilment-analytics/
 ├── data/         Source CSV files
 ├── SQL/          inventory_fulfilment_business_metrics.sql, reorder_trigger.sql
 ├── automation/   n8n workflow (JSON) and screenshots
-├── powerbi/      Power BI model and dashboard
+├── powerbi/      Power BI file (.pbix) and dashboard screenshots
 └── README.md
 ```
 
@@ -38,6 +41,70 @@ inventory-fulfilment-analytics/
 - **Inventory:** no stockouts, but 3 SKUs are at or below reorder point (Keyboard, USB Hub, Webcam HD). Bulk racks are mostly empty, but the stock for these SKUs is low there too.
 - **Outbound:** DTDC has the weakest OTIF (39.6%) and slowest delivery (3.6 days) against BlueDart (75%) and Delhivery (72%). 12 orders are backordered. Picker P04 has a 24.4% QC fail rate and 10 of the 14 total failures.
 - **Returns:** late delivery is the top return reason (9 of 22 returns, about Rs 1.31 lakh revenue impact). Scrap loss is Rs 46,100 at cost, mostly from defective items.
+
+## Power BI Dashboard
+
+A 3-page interactive dashboard built on the star-schema model below. All pages share one custom **Soft Indigo** theme (JSON), a sidebar navigator and 3 synced slicers, and each page ends with a key takeaway box.
+
+### Page 1: Executive Summary
+Headline view of the whole operation.
+- 5 KPI cards: OTIF %, Supplier Fill Rate, Return Rate, Scrap Cost Loss, SKUs Below Reorder Point
+- 4 headline visuals across inbound, inventory, outbound and returns
+- Key takeaway box
+
+![Executive Summary](powerbi/page1_executive_summary.png)
+
+### Page 2: Supply & Inventory
+Combines inbound and supplier performance with inventory health.
+- 5 KPI cards
+- Supplier scorecard
+- Received vs damaged chart
+- Bin utilization chart
+- Pick faces below minimum chart
+- Reorder recommendation table (SKU, supplier, suggested order qty)
+- Key takeaway box
+
+![Supply and Inventory](powerbi/page2_supply_inventory.png)
+
+### Page 3: Fulfilment & Returns
+Combines outbound efficiency with reverse logistics.
+- 5 KPI cards
+- Carrier performance column chart
+- Returns by reason donut
+- Weekly trend (area line)
+- QC fails by picker
+- Action plan table
+- Key takeaway box
+
+![Fulfilment and Returns](powerbi/page3_fulfilment_returns.png)
+
+### Data preparation (Power Query)
+- Merged `customer_orders` and `fulfilment` into one table, `order_fulfilment`
+- Added `sku` and `supplier_id` from `purchase_orders` into `goods_receipts`
+- Added promised and delivery dates from `order_fulfilment` into `returns`
+- Removed column prefixes on the merged tables and fixed null delivery dates in `returns`
+- Supabase stays the raw source; all merges and dimension tables are built in Power BI only
+
+### Data model
+- Star schema with 4 dimension tables created in DAX: `dim_date`, `dim_customer`, `dim_carrier`, `dim_picker`
+- Date relationships from `dim_date` to the date columns of the fact tables
+- Separate model layouts for All tables, Inbound, Inventory, Outbound and Returns
+
+### Measures (DAX)
+Reusable measures for OTIF %, Supplier Fill Rate, Return Rate, Scrap Cost Loss, SKUs Below Reorder Point, damage rate, bin utilization and QC fail rate, validated against the SQL results (for example OTIF cards checked against the SQL OTIF output).
+
+## Project Website
+
+The full project is presented as a website: **https://inventory-fulfilment-analytics-webs-flame.vercel.app/**
+
+It covers:
+- Project overview and summary
+- SQL business-metric questions, queries, key takeaways and actions
+- Data modeling
+- Dashboard images (all 3 pages)
+- n8n automation setup and workflow
+
+Built in Google Antigravity and deployed on Vercel.
 
 ## Automation: ROP Replenishment Trigger (SQL + n8n + LLM)
 Automatically detects SKUs whose inventory position has fallen to or below their reorder point (ROP), drafts a purchase-order email with an LLM, sends the alert, and logs it so the same SKU is not alerted twice.
@@ -91,12 +158,8 @@ The static check above lists 3 SKUs at or below reorder point, but Keyboard (PO-
 - The dataset has no supplier email column, so alerts go to an internal inbox. Adding the column would allow sending directly to suppliers.
 - The email is sent automatically in this demo; in production a draft-and-approve step is safer.
 
-## Power BI (in progress)
-Data model built with a star schema (`dim_date`, `dim_customer`,
-`dim_carrier`, `dim_picker`) and separate layouts for Inbound, Inventory,
-Outbound and Returns. Measures and dashboard to follow.
-
 ## How to Run
 1. Import the CSV files from `data/` into PostgreSQL.
 2. Run `SQL/inventory_fulfilment_business_metrics.sql` in pgAdmin or Supabase.
-3. For the automation, follow the Setup steps in the automation section above.
+3. Open the `.pbix` file in `powerbi/` with Power BI Desktop (or view the dashboard images and the live website).
+4. For the automation, follow the Setup steps in the automation section above.
