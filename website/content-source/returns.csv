@@ -1,0 +1,23 @@
+return_id,order_id,return_date,sku,qty_returned,return_reason,disposition
+RET-7001,ORD-5005,2026-10-08,SKU1002,1,Late delivery,Restocked
+RET-7002,ORD-5007,2026-10-06,SKU1002,1,Defective,Scrapped
+RET-7003,ORD-5010,2026-10-12,SKU1001,1,Defective,Scrapped
+RET-7004,ORD-5012,2026-10-13,SKU1005,1,Late delivery,Restocked
+RET-7005,ORD-5013,2026-10-16,SKU1006,1,Changed mind,Restocked
+RET-7006,ORD-5022,2026-10-17,SKU1001,2,Changed mind,Restocked
+RET-7007,ORD-5032,2026-10-18,SKU1002,1,Changed mind,Restocked
+RET-7008,ORD-5040,2026-10-25,SKU1007,4,Changed mind,Restocked
+RET-7009,ORD-5041,2026-10-24,SKU1003,1,Late delivery,Restocked
+RET-7010,ORD-5043,2026-10-28,SKU1003,1,Late delivery,Restocked
+RET-7011,ORD-5056,2026-10-31,SKU1001,1,Late delivery,Restocked
+RET-7012,ORD-5057,2026-10-24,SKU1009,1,Wrong item,Restocked
+RET-7013,ORD-5058,2026-10-27,SKU1006,1,Late delivery,Restocked
+RET-7014,ORD-5064,2026-11-02,SKU1001,1,Late delivery,Restocked
+RET-7015,ORD-5065,2026-11-03,SKU1003,1,Wrong item,Restocked
+RET-7016,ORD-5072,2026-10-28,SKU1002,1,Wrong item,Restocked
+RET-7017,ORD-5078,2026-10-31,SKU1004,1,Late delivery,Restocked
+RET-7018,ORD-5079,2026-11-04,SKU1003,1,Wrong item,Restocked
+RET-7019,ORD-5128,2026-11-20,SKU1009,1,Late delivery,Restocked
+RET-7020,ORD-5129,2026-11-17,SKU1008,5,Damaged in transit,Scrapped
+RET-7021,ORD-5144,2026-11-26,SKU1005,1,Defective,Scrapped
+RET-7022,ORD-5146,2026-11-21,SKU1006,1,Wrong item,Restocked
