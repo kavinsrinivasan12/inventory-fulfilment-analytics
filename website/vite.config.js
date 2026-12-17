@@ -2,8 +2,8 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-// Deployed on Vercel at the domain root, so the base path is "/".
+// "/" on Vercel; the GitHub Actions workflow sets VITE_BASE_PATH for GitHub Pages.
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  base: '/',
+  base: process.env.VITE_BASE_PATH || '/',
 })
