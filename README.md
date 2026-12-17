@@ -52,7 +52,7 @@ Headline view of the whole operation.
 - 4 headline visuals across inbound, inventory, outbound and returns
 - Key takeaway box
 
-![Executive Summary](powerbi/page1_executive_summary.png)
+![Executive Summary](Power BI/Executive Summary.png)
 
 ### Page 2: Supply & Inventory
 Combines inbound and supplier performance with inventory health.
